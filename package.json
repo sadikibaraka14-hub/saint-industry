@@ -1,0 +1,26 @@
+{
+  "name": "saint-city",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D brand city — trace a circle to enter, then explore company headquarters.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json && vite build && node scripts/migrate.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "gsap": "^3.15.1",
+    "pg": "^8.23.1",
+    "simple-icons": "^16.42.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
