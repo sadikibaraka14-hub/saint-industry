@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#121418" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Saint Industry" />
+    <meta
+      name="description"
+      content="Saint Industry — an independent visual directory of four worlds floating above the clouds."
+    />
+    <title>Saint Industry</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="module" crossorigin src="/assets/index-Cns6BoDM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BHtm5cwe.css">
+  </head>
+  <body data-theme="day">
+    <div id="app">
+      <canvas id="webgl" aria-hidden="true"></canvas>
+      <canvas id="intro-gl" class="hidden" aria-hidden="true"></canvas>
+      <div id="intro" class="intro hidden" aria-live="polite"></div>
+      <button type="button" id="skip-intro" class="skip-intro">Skip Intro</button>
+      <button type="button" id="intro-sound" class="intro-sound" aria-pressed="true">Sound On</button>
+      <div id="gate-back" class="gate-back" aria-hidden="true">
+        <p class="gate-kicker">Four Worlds. One City.</p>
+        <div class="gate-mark" id="gate-ring">
+          <span class="gate-ring"></span>
+          <span class="gate-ring gate-ring-delay"></span>
+          <h1 class="gate-title"><span class="sr-only">SAINT</span><span id="gate-wordmark"></span></h1>
+        </div>
+      </div>
+      <canvas id="frost" aria-hidden="true"></canvas>
+      <canvas id="trail" aria-hidden="true"></canvas>
+      <div id="flash" aria-hidden="true"></div>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <section id="gate" class="gate" aria-label="Entry gate">
+        <p class="gate-hint" id="gate-hint">Draw a circle to enter, or press and hold</p>
+        <button type="button" class="enter-pill" id="enter-city">Enter</button>
+      </section>
+
+      <div id="fly-title" class="fly-title" aria-hidden="true">SAINT INDUSTRY</div>
+
+      <header id="hud-top" class="hud-top hidden">
+        <div class="brand-lockup">
+          <span class="brand-dot"></span>
+          <span id="brand-wordmark">Saint Industry</span>
+        </div>
+        <div class="hud-tools">
+          <div class="theme-toggle" role="group" aria-label="Theme">
+            <button type="button" class="theme-btn active" data-theme="day">Day</button>
+            <button type="button" class="theme-btn" data-theme="night">Night</button>
+          </div>
+          <button type="button" id="sound-toggle" class="tool-btn" aria-pressed="true">Sound On</button>
+          <button type="button" id="share-city" class="tool-btn">Share My City</button>
+        </div>
+      </header>
+
+      <nav id="world-switcher" class="world-switcher hidden" aria-label="World switcher">
+        <button type="button" class="world-btn active" data-world="all">All Worlds</button>
+        <button type="button" class="world-btn" data-world="platforms">Social</button>
+        <button type="button" class="world-btn" data-world="gaming">Gaming</button>
+        <button type="button" class="world-btn" data-world="shopping">Shopping &amp; Brands</button>
+        <button type="button" class="world-btn" data-world="ai">AI &amp; Tech Tools</button>
+      </nav>
+
+      <div id="search-results" class="search-results hidden" role="listbox"></div>
+
+      <aside id="preview-card" class="preview-card hidden" aria-live="polite">
+        <button type="button" class="card-close" id="card-close" aria-label="Close preview">×</button>
+        <div id="card-logo" class="card-logo" aria-hidden="true"></div>
+        <p class="card-kicker" id="card-kicker">Headquarters</p>
+        <h2 id="card-name">Company</h2>
+        <p id="card-tagline" class="card-tagline"></p>
+        <p id="card-domain" class="card-domain"></p>
+        <form id="grok-ask" class="grok-ask hidden">
+          <label class="sr-only" for="grok-input">Ask Grok</label>
+          <input id="grok-input" type="text" maxlength="180" placeholder="Ask Grok anything" />
+          <button type="submit" class="card-visit">Ask Grok</button>
+        </form>
+        <div class="card-actions">
+          <button type="button" id="card-pin" class="card-pin">Pin</button>
+          <a id="card-visit" class="card-visit" href="#" target="_blank" rel="noopener noreferrer">
+            Visit Website
+          </a>
+        </div>
+      </aside>
+
+      <aside id="hq-card" class="preview-card hq-card hidden" aria-live="polite">
+        <button type="button" class="card-close" id="hq-close" aria-label="Close headquarters">×</button>
+        <div id="hq-logo" class="card-logo" aria-hidden="true"></div>
+        <p class="card-kicker">Saint Industry HQ</p>
+        <h2>Saint Industry</h2>
+        <p class="card-tagline">The flagship tower at the center of four worlds. An independent visual directory, not affiliated with the listed companies.</p>
+        <p id="waitlist-count" class="waitlist-count">Waitlist: —</p>
+        <form id="waitlist-form" class="waitlist-form">
+          <label for="waitlist-name">Join the Waitlist</label>
+          <input id="waitlist-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Your name" required />
+          <div class="waitlist-row">
+            <input id="waitlist-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required />
+            <button type="submit" class="card-visit">Join</button>
+          </div>
+          <p id="waitlist-status" class="waitlist-status" role="status"></p>
+        </form>
+        <button type="button" id="waitlist-admin-btn" class="mode-btn waitlist-admin-btn">Owner waitlist</button>
+      </aside>
+
+      <aside id="waitlist-admin" class="preview-card waitlist-admin hidden" aria-label="Owner waitlist">
+        <button type="button" class="card-close" id="waitlist-admin-close" aria-label="Close owner waitlist">×</button>
+        <p class="card-kicker">Owner only</p>
+        <h2>Waitlist</h2>
+        <p class="card-tagline">Full names and emails stay owner-only. Visitors only see the live count.</p>
+        <form id="waitlist-admin-form">
+          <label class="waitlist-key-label" for="waitlist-admin-key">Admin key from the Secrets card</label>
+          <input id="waitlist-admin-key" type="password" autocomplete="off" placeholder="WAITLIST_ADMIN_KEY" />
+        </form>
+        <div class="card-actions">
+          <button type="button" id="waitlist-admin-load" class="card-visit">Load list</button>
+          <button type="button" id="waitlist-admin-csv" class="card-pin">Download CSV</button>
+        </div>
+        <div id="waitlist-admin-list" class="waitlist-admin-list"></div>
+      </aside>
+
+      <div id="toast" class="toast hidden" role="status">
+        <span id="toast-text"></span>
+        <a id="toast-link" class="hidden" href="#" target="_blank" rel="noopener noreferrer">Open site</a>
+      </div>
+
+      <div id="zoom-hud" class="zoom-hud hidden" aria-label="Camera zoom">
+        <button type="button" id="zoom-out" class="tool-btn" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-in" class="tool-btn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-overview" class="tool-btn">Overview</button>
+      </div>
+
+      <nav id="dock" class="dock hidden" aria-label="City controls">
+        <label class="search-pill">
+          <span class="sr-only">Search buildings or the web</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search buildings or the web"
+            autocomplete="off"
+            enterkeyhint="go"
+          />
+        </label>
+        <div class="dock-actions">
+          <button type="button" id="pin-filter" class="mode-btn" aria-pressed="false">Pinned</button>
+          <button type="button" id="add-site" class="mode-btn">+ Add Site</button>
+        </div>
+      </nav>
+
+      <button type="button" id="saint-ai-btn" class="saint-ai-btn hidden">Saint AI</button>
+
+      <aside id="saint-ai" class="saint-ai hidden" aria-label="Saint AI">
+        <div class="saint-ai-head">
+          <div>
+            <p class="card-kicker">Powered by Grok</p>
+            <h2>Saint AI</h2>
+          </div>
+          <button type="button" class="card-close" id="saint-ai-close" aria-label="Close Saint AI">×</button>
+        </div>
+        <div id="saint-ai-log" class="saint-ai-log"></div>
+        <a id="saint-ai-grok" class="card-visit hidden" href="https://grok.com" target="_blank" rel="noopener noreferrer">Ask Grok</a>
+        <form id="saint-ai-form" class="saint-ai-form">
+          <label class="sr-only" for="saint-ai-input">Ask Saint AI</label>
+          <input id="saint-ai-input" type="text" maxlength="220" placeholder="Fly to PlayStation, switch to night mode…" />
+          <button type="submit" class="card-visit">Send</button>
+        </form>
+      </aside>
+
+      <p id="directory-note" class="directory-note hidden">
+        Independent visual directory. Not affiliated with the listed companies.
+      </p>
+
+      <div id="add-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="add-title">
+        <form id="add-form" class="modal-card">
+          <h2 id="add-title">Add a building</h2>
+          <label>
+            Name
+            <input id="add-name" name="name" maxlength="32" required />
+          </label>
+          <label>
+            URL
+            <input id="add-url" name="url" inputmode="url" placeholder="https://" required />
+          </label>
+          <label>
+            World
+            <select id="add-world" name="world">
+              <option value="platforms">Social Media Platforms</option>
+              <option value="gaming">Gaming</option>
+              <option value="shopping">Shopping &amp; Brands</option>
+              <option value="ai">AI &amp; Tech Tools</option>
+            </select>
+          </label>
+          <p id="add-error" class="add-error hidden">Enter a name and a valid http or https URL.</p>
+          <div class="modal-actions">
+            <button type="button" id="add-cancel" class="mode-btn">Cancel</button>
+            <button type="submit" class="card-visit">Add to My City</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
