@@ -420,13 +420,14 @@ export function createSaintTower(): {
   const haloOuter = mesh(new THREE.TorusGeometry(6.8, 0.055, 8, 64), glowMat(0xffffff, 1.55), 0, 36.8, 0);
   haloOuter.rotation.x = Math.PI / 2;
 
-  const logo = logoTexture("saint", "Saint Industry");
-  const crest = mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: logo, transparent: true }), 0, 36.2, 2.2);
   const nameMap = signTexture("SAINT INDUSTRY", "#121418", "#d2e0f0", true);
-  const sign = mesh(new THREE.PlaneGeometry(11.6, 1.8), new THREE.MeshBasicMaterial({ map: nameMap }), 0, 27.4, 3.3);
+  const sign = mesh(new THREE.PlaneGeometry(8.6, 1.42), new THREE.MeshBasicMaterial({ map: nameMap }), 0, 39.35, 1.58);
+  const signBack = sign.clone();
+  signBack.rotation.y = Math.PI;
+  signBack.position.z = -1.58;
 
   const helipad = mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.08, 18), solid(0x2b3340, 0.3, 0.5), 2.4, 40.9, 0);
-  group.add(plaza, podium, terrace, base, mid, upper, crownBlock, belt, crownRing, spire, beacon, halo, haloOuter, crest, sign, helipad);
+  group.add(plaza, podium, terrace, base, mid, upper, crownBlock, belt, crownRing, spire, beacon, halo, haloOuter, sign, signBack, helipad);
   const marker = new THREE.Object3D();
   marker.position.set(0, 42.5, 0);
   group.add(marker);

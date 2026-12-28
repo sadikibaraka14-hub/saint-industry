@@ -1,7 +1,13 @@
-const CACHE = "saint-industry-v11";
+const CACHE = "saint-industry-v12";
+
+function scoped(path) {
+  return new URL(path, self.registration.scope).href;
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["/", "/manifest.webmanifest", "/favicon.svg"])));
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll([scoped("./"), scoped("./manifest.webmanifest"), scoped("./favicon.svg")])),
+  );
   self.skipWaiting();
 });
 
@@ -14,7 +20,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  if (new URL(event.request.url).pathname.startsWith("/api/")) return;
+  if (new URL(event.request.url).pathname.includes("/api/")) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -22,6 +28,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/"))),
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match(scoped("./")))),
   );
 });

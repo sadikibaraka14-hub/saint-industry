@@ -24,20 +24,16 @@ function findSite(query: string): Site | undefined {
 function findDistrict(query: string): DistrictId | "all" | null {
   const q = normalize(query);
   if (/\b(all worlds|whole city|entire city|show all)\b/.test(q)) return "all";
-  if (/\b(social|platform)/.test(q)) return "platforms";
-  if (/\bgaming\b/.test(q)) return "gaming";
-  if (/\b(shop|brand)/.test(q)) return "shopping";
-  if (/\b(ai|tech tool)/.test(q)) return "ai";
+  if (/\b(ai|tech tool|frontier)\b/.test(q)) return "ai";
   return null;
 }
 
 function recommend(query: string): string | null {
   const q = normalize(query);
-  if (/\b(video|watch|stream)\b/.test(q)) return "For video, start with YouTube, Netflix, or Twitch in Social Media Platforms.";
-  if (/\b(game|play|console)\b/.test(q)) return "Gaming is gathered around PlayStation, Xbox, Steam, and Nintendo.";
-  if (/\b(shop|buy|fashion|sneaker)\b/.test(q)) return "Shopping & Brands includes Nike, Apple, Amazon, StockX, and the fashion houses.";
-  if (/\b(ai|model|code|design tool)\b/.test(q)) return "AI & Tech Tools includes Grok, ChatGPT, Claude, Cursor, Figma, and Google.";
-  if (/\brecommend\b/.test(q)) return "Tell me a goal — watch, play, shop, or build — and I will point you to a district.";
+  if (/\b(ai|model|code|design tool|frontier)\b/.test(q)) {
+    return "AI & Tech Tools includes Grok, ChatGPT, Claude, Cursor, Tesla, SpaceX, Figma, and Google.";
+  }
+  if (/\brecommend\b/.test(q)) return "Tell me a goal — reason, code, design, or launch — and I will point you to a tower.";
   return null;
 }
 
@@ -74,7 +70,7 @@ export function answerSaintAi(raw: string, actions: SaintAiActions): SaintAiRepl
 
   if (/\b(what is saint industry|about saint|who are you|what is this)\b/.test(q)) {
     return {
-      text: "Saint Industry is an independent visual directory of four worlds in one floating city: Social Media Platforms, Gaming, Shopping & Brands, and AI & Tech Tools. It is not affiliated with the listed companies.",
+      text: "Saint Industry is an independent visual directory of AI and frontier-tech headquarters in one floating city. It is not affiliated with the listed companies.",
       askGrok: false,
     };
   }
@@ -83,7 +79,7 @@ export function answerSaintAi(raw: string, actions: SaintAiActions): SaintAiRepl
   if (suggestion) return { text: suggestion, askGrok: true };
 
   return {
-    text: "I can fly the city, switch day or night, and recommend a district. For a general question, Ask Grok opens the same prompt on grok.com.",
+    text: "I can fly the city, switch day or night, and recommend an AI or frontier-tech tower. For a general question, Ask Grok opens the same prompt on grok.com.",
     askGrok: true,
   };
 }

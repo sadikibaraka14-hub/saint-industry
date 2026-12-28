@@ -13,37 +13,29 @@
     <meta name="apple-mobile-web-app-title" content="Saint Industry" />
     <meta
       name="description"
-      content="Saint Industry — an independent visual directory of four worlds floating above the clouds."
+      content="Saint Industry — an independent visual directory of AI and frontier-tech headquarters floating above the clouds."
     />
     <title>Saint Industry</title>
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   </head>
   <body data-theme="day">
     <div id="app">
       <canvas id="webgl" aria-hidden="true"></canvas>
       <canvas id="intro-gl" class="hidden" aria-hidden="true"></canvas>
       <div id="intro" class="intro hidden" aria-live="polite"></div>
-      <button type="button" id="skip-intro" class="skip-intro">Skip Intro</button>
-      <button type="button" id="intro-sound" class="intro-sound" aria-pressed="true">Sound On</button>
-      <div id="gate-back" class="gate-back" aria-hidden="true">
-        <p class="gate-kicker">Four Worlds. One City.</p>
-        <div class="gate-mark" id="gate-ring">
-          <span class="gate-ring"></span>
-          <span class="gate-ring gate-ring-delay"></span>
-          <h1 class="gate-title"><span class="sr-only">SAINT</span><span id="gate-wordmark"></span></h1>
-        </div>
+      <button type="button" id="skip-intro" class="skip-intro hidden">Skip Intro</button>
+      <button type="button" id="intro-sound" class="intro-sound hidden" aria-pressed="true">Sound On</button>
+      <div id="gate-back" class="gate-back">
+        <button type="button" class="gate-enter" id="enter-saint" aria-label="Enter Saint Industry">
+          <span class="sr-only">Saint</span>
+          <span id="gate-wordmark"></span>
+        </button>
+        <p class="gate-hint" id="gate-hint">Tap Saint to enter</p>
       </div>
-      <canvas id="frost" aria-hidden="true"></canvas>
-      <canvas id="trail" aria-hidden="true"></canvas>
       <div id="flash" aria-hidden="true"></div>
       <div id="vignette" aria-hidden="true"></div>
-
-      <section id="gate" class="gate" aria-label="Entry gate">
-        <p class="gate-hint" id="gate-hint">Draw a circle to enter, or press and hold</p>
-        <button type="button" class="enter-pill" id="enter-city">Enter</button>
-      </section>
 
       <div id="fly-title" class="fly-title" aria-hidden="true">SAINT INDUSTRY</div>
 
@@ -64,9 +56,6 @@
 
       <nav id="world-switcher" class="world-switcher hidden" aria-label="World switcher">
         <button type="button" class="world-btn active" data-world="all">All Worlds</button>
-        <button type="button" class="world-btn" data-world="platforms">Social</button>
-        <button type="button" class="world-btn" data-world="gaming">Gaming</button>
-        <button type="button" class="world-btn" data-world="shopping">Shopping &amp; Brands</button>
         <button type="button" class="world-btn" data-world="ai">AI &amp; Tech Tools</button>
       </nav>
 
@@ -97,7 +86,7 @@
         <div id="hq-logo" class="card-logo" aria-hidden="true"></div>
         <p class="card-kicker">Saint Industry HQ</p>
         <h2>Saint Industry</h2>
-        <p class="card-tagline">The flagship tower at the center of four worlds. An independent visual directory, not affiliated with the listed companies.</p>
+        <p class="card-tagline">The flagship tower at the center of the AI and frontier-tech city. An independent visual directory, not affiliated with the listed companies.</p>
         <p id="waitlist-count" class="waitlist-count">Waitlist: —</p>
         <form id="waitlist-form" class="waitlist-form">
           <label for="waitlist-name">Join the Waitlist</label>
@@ -155,6 +144,11 @@
         </div>
       </nav>
 
+      <div id="socials-hud" class="socials-hud hidden">
+        <div id="socials-fan" class="socials-fan" hidden></div>
+        <button type="button" id="socials-btn" class="socials-btn" aria-expanded="false" aria-controls="socials-fan">Socials</button>
+      </div>
+
       <button type="button" id="saint-ai-btn" class="saint-ai-btn hidden">Saint AI</button>
 
       <aside id="saint-ai" class="saint-ai hidden" aria-label="Saint AI">
@@ -169,7 +163,7 @@
         <a id="saint-ai-grok" class="card-visit hidden" href="https://grok.com" target="_blank" rel="noopener noreferrer">Ask Grok</a>
         <form id="saint-ai-form" class="saint-ai-form">
           <label class="sr-only" for="saint-ai-input">Ask Saint AI</label>
-          <input id="saint-ai-input" type="text" maxlength="220" placeholder="Fly to PlayStation, switch to night mode…" />
+          <input id="saint-ai-input" type="text" maxlength="220" placeholder="Fly to Tesla, switch to night mode…" />
           <button type="submit" class="card-visit">Send</button>
         </form>
       </aside>
@@ -192,9 +186,6 @@
           <label>
             World
             <select id="add-world" name="world">
-              <option value="platforms">Social Media Platforms</option>
-              <option value="gaming">Gaming</option>
-              <option value="shopping">Shopping &amp; Brands</option>
               <option value="ai">AI &amp; Tech Tools</option>
             </select>
           </label>
@@ -206,6 +197,6 @@
         </form>
       </div>
     </div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

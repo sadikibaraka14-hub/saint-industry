@@ -1,1 +1,0 @@
-Godot XR Tools hand models, CC0 1.0. Source: https://github.com/GodotVR/godot-xr-tools

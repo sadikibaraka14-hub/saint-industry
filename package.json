@@ -2,7 +2,7 @@
   "name": "saint-city",
   "version": "1.0.0",
   "private": true,
-  "description": "Interactive 3D brand city — trace a circle to enter, then explore company headquarters.",
+  "description": "Interactive 3D brand city — tap Saint to enter, then explore AI and frontier-tech headquarters.",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -72,6 +72,7 @@ function saintApi(): Plugin {
 }
 
 export default defineConfig({
+  base: "./",
   plugins: [saintApi()],
   server: {
     host: "127.0.0.1",
