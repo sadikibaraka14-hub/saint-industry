@@ -8,9 +8,10 @@ import { mountLogo, preloadBrandLogos } from "./logos";
 import { isThemeId, type ThemeId } from "./theme";
 import { CityWorld } from "./world";
 import { answerSaintAi, grokAskUrl } from "./saint-ai";
-import { FrostGate } from "./gate";
 import { GenesisIntro } from "./intro";
 import { mountSaintWordmark } from "./saint-logo";
+import { SAINT_SOCIAL_ITEMS } from "./socials";
+import { waitlistApiAvailable, waitlistApiUrl } from "./waitlist-api";
 
 gsap.ticker.lagSmoothing(0);
 
@@ -27,13 +28,9 @@ const skipIntroBtn = must<HTMLButtonElement>("#skip-intro");
 const introSoundBtn = must<HTMLButtonElement>("#intro-sound");
 const brandWordmark = must<HTMLElement>("#brand-wordmark");
 const gateWordmark = must<HTMLElement>("#gate-wordmark");
-const frostCanvas = must<HTMLCanvasElement>("#frost");
-const trailCanvas = must<HTMLCanvasElement>("#trail");
 const flash = must<HTMLDivElement>("#flash");
-const gate = must<HTMLElement>("#gate");
 const gateBack = must<HTMLElement>("#gate-back");
-const gateHint = must<HTMLElement>("#gate-hint");
-const enterBtn = must<HTMLButtonElement>("#enter-city");
+const enterSaint = must<HTMLButtonElement>("#enter-saint");
 const flyTitle = must<HTMLElement>("#fly-title");
 const hudTop = must<HTMLElement>("#hud-top");
 const worldSwitcher = must<HTMLElement>("#world-switcher");
@@ -92,6 +89,9 @@ const zoomHud = must<HTMLElement>("#zoom-hud");
 const zoomIn = must<HTMLButtonElement>("#zoom-in");
 const zoomOut = must<HTMLButtonElement>("#zoom-out");
 const zoomOverview = must<HTMLButtonElement>("#zoom-overview");
+const socialsHud = must<HTMLElement>("#socials-hud");
+const socialsBtn = must<HTMLButtonElement>("#socials-btn");
+const socialsFan = must<HTMLElement>("#socials-fan");
 
 const labels = document.createElement("div");
 labels.id = "labels";
@@ -149,8 +149,16 @@ function hideCard(): void {
 }
 
 async function refreshWaitlistCount(): Promise<void> {
+  if (!waitlistApiAvailable()) {
+    waitlistCount.textContent = "Waitlist: —";
+    return;
+  }
   try {
-    const response = await fetch("/api/waitlist/count");
+    const response = await fetch(waitlistApiUrl("/api/waitlist/count"));
+    if (!response.ok) {
+      waitlistCount.textContent = "Waitlist: —";
+      return;
+    }
     const data = (await response.json()) as { count?: unknown };
     waitlistCount.textContent = typeof data.count === "number" ? `Waitlist: ${data.count}` : "Waitlist: —";
   } catch {
@@ -250,13 +258,9 @@ let intro: GenesisIntro | null = null;
 let introAmbient = 0;
 
 async function hideGate(): Promise<void> {
-  gate.style.pointerEvents = "none";
-  await frostGate.playDissolve();
-  gate.classList.add("leaving");
   gateBack.classList.add("leaving");
-  gate.classList.add("hidden");
+  await new Promise((resolve) => window.setTimeout(resolve, 420));
   gateBack.classList.add("hidden");
-  gate.style.opacity = "0";
 }
 
 async function revealCity(immediate = false): Promise<void> {
@@ -279,6 +283,7 @@ async function revealCity(immediate = false): Promise<void> {
   directoryNote.classList.remove("hidden");
   saintAiBtn.classList.remove("hidden");
   zoomHud.classList.remove("hidden");
+  socialsHud.classList.remove("hidden");
   world.setLabelsVisible(true);
 }
 
@@ -299,6 +304,8 @@ async function beginIntro(): Promise<void> {
     },
   });
   intro.start();
+  skipIntroBtn.classList.remove("hidden");
+  introSoundBtn.classList.remove("hidden");
   window.clearInterval(introAmbient);
   introAmbient = window.setInterval(() => audio.chime(), 4800);
 }
@@ -441,14 +448,9 @@ syncSoundButton();
 setTheme(theme);
 mountSaintWordmark(brandWordmark);
 mountSaintWordmark(gateWordmark);
-appendAiMessage("I am Saint AI, powered by Grok. Ask about the city, a brand, or say “fly to PlayStation”.");
+appendAiMessage("I am Saint AI, powered by Grok. Ask about the city, a brand, or say “fly to Tesla”.");
 
-const frostGate = new FrostGate(frostCanvas, trailCanvas, gate, gateHint, {
-  onUnlock: () => {
-    void beginIntro();
-  },
-});
-enterBtn.addEventListener("click", (event) => {
+enterSaint.addEventListener("click", (event) => {
   event.stopPropagation();
   void beginIntro();
 });
@@ -472,7 +474,12 @@ waitlistForm.addEventListener("submit", (event) => {
   }
   void (async () => {
     try {
-      const response = await fetch("/api/waitlist", {
+      if (!waitlistApiAvailable()) {
+        saveWaitlistEmail(email, name);
+        waitlistStatus.textContent = "Saved on this device. Live waitlist sync is unavailable on this host.";
+        return;
+      }
+      const response = await fetch(waitlistApiUrl("/api/waitlist"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, email }),
@@ -499,7 +506,14 @@ function adminHeaders(): HeadersInit {
 async function loadOwnerWaitlist(csv = false): Promise<void> {
   const key = waitlistAdminKey.value.trim();
   if (key) sessionStorage.setItem("saint-waitlist-admin", key);
-  const response = await fetch(csv ? "/api/waitlist?format=csv" : "/api/waitlist", { headers: adminHeaders() });
+  if (!waitlistApiAvailable()) {
+    waitlistAdminList.replaceChildren();
+    const note = document.createElement("p");
+    note.textContent = "Owner waitlist is unavailable on this static host.";
+    waitlistAdminList.append(note);
+    return;
+  }
+  const response = await fetch(csv ? waitlistApiUrl("/api/waitlist?format=csv") : waitlistApiUrl("/api/waitlist"), { headers: adminHeaders() });
   if (!response.ok) {
     waitlistAdminList.replaceChildren();
     const note = document.createElement("p");
@@ -605,7 +619,7 @@ searchInput.addEventListener("keydown", (event) => {
     return;
   }
   if (!q) return;
-  const href = SEARCH_TARGETS[2].href(q);
+  const href = SEARCH_TARGETS[0].href(q);
   showToast("Searching Google", href);
   window.open(href, "_blank", "noopener,noreferrer");
 });
@@ -645,12 +659,40 @@ saintAiForm.addEventListener("submit", (event) => {
   askSaintAi(query);
   saintAiInput.value = "";
 });
+
+function setSocialsOpen(open: boolean): void {
+  socialsHud.classList.toggle("open", open);
+  socialsBtn.setAttribute("aria-expanded", String(open));
+  socialsFan.hidden = !open;
+}
+
+for (const item of SAINT_SOCIAL_ITEMS) {
+  const link = document.createElement("a");
+  link.href = item.href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = item.label;
+  socialsFan.append(link);
+}
+
+socialsBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const hoverCapable = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  setSocialsOpen(hoverCapable ? true : !socialsHud.classList.contains("open"));
+});
+socialsHud.addEventListener("pointerenter", () => setSocialsOpen(true));
+socialsHud.addEventListener("pointerleave", () => setSocialsOpen(false));
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Node) || socialsHud.contains(event.target)) return;
+  setSocialsOpen(false);
+});
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     hideCard();
     addModal.classList.add("hidden");
     saintAi.classList.add("hidden");
     waitlistAdmin.classList.add("hidden");
+    setSocialsOpen(false);
   }
   if (!entered && !introStarted && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
@@ -660,6 +702,6 @@ window.addEventListener("keydown", (event) => {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("/sw.js");
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
   });
 }

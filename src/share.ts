@@ -39,10 +39,8 @@ export function decodeCity(value: string): SharedCity | null {
           if (!item || typeof item !== "object") return [];
           const name = typeof item.name === "string" ? item.name.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 32) : "";
           const url = typeof item.url === "string" ? normalizeUrl(item.url) : null;
-          const district = item.district;
           if (!name || !url) return [];
-          if (district !== "platforms" && district !== "gaming" && district !== "shopping" && district !== "ai") return [];
-          return [{ name, url, district }];
+          return [{ name, url, district: "ai" as const }];
         }).slice(0, 24)
       : [];
     return { pins, custom };

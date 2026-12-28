@@ -32,18 +32,17 @@ export function loadCustomSites(): Site[] {
     return parsed.flatMap((item) => {
       if (!item || typeof item !== "object") return [];
       const record = item as Partial<Site>;
-      if (!record.id || !record.name || !record.url || !record.district) return [];
-      if (!DISTRICTS.some((district) => district.id === record.district)) return [];
+      if (!record.id || !record.name || !record.url) return [];
       const safe = normalizeUrl(record.url);
       if (!safe) return [];
-      const district = DISTRICTS.find((entry) => entry.id === record.district)!;
+      const district = DISTRICTS.find((entry) => entry.id === record.district) ?? DISTRICTS[0]!;
       return [{
         id: record.id,
         name: String(record.name).replace(/[\u0000-\u001f]/g, "").trim().slice(0, 32),
         url: safe,
         domain: domainFromUrl(safe),
         tagline: "A personal building in My City.",
-        district: record.district,
+        district: district.id,
         accent: district.accent,
         glow: district.glow,
         shape: 8,
