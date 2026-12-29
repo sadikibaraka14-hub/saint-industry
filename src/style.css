@@ -33,6 +33,78 @@ body {
   -webkit-user-select: none;
 }
 
+.calm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(210, 224, 240, 0.14), transparent 54%),
+    linear-gradient(168deg, #121418 0%, #363c46 46%, #121418 100%);
+}
+
+.calm-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 48%, rgba(18, 20, 24, 0.38) 100%),
+    linear-gradient(to top, rgba(18, 20, 24, 0.22), transparent 28%);
+}
+
+.calm-glow,
+.calm-haze {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.calm-glow {
+  left: 50%;
+  top: 38%;
+  width: min(78vw, 720px);
+  height: min(78vw, 720px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(210, 224, 240, 0.18) 0%, rgba(210, 224, 240, 0.06) 38%, transparent 70%);
+  animation: calm-breathe 9.5s ease-in-out infinite;
+}
+
+.calm-haze {
+  inset: -12%;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 28% 42%, rgba(210, 224, 240, 0.07), transparent 42%),
+    radial-gradient(ellipse at 74% 58%, rgba(54, 60, 70, 0.28), transparent 46%);
+  animation: calm-drift 22s ease-in-out infinite;
+}
+
+body.entered .calm-backdrop {
+  display: none;
+}
+
+@keyframes calm-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+}
+
+@keyframes calm-drift {
+  0%,
+  100% {
+    transform: translate3d(-1.6%, 0.4%, 0);
+  }
+  50% {
+    transform: translate3d(1.8%, -1.2%, 0);
+  }
+}
+
 #app,
 #webgl {
   position: fixed;
@@ -99,9 +171,7 @@ body.intro .gate-back {
   gap: 18px;
   pointer-events: auto;
   text-align: center;
-  background:
-    radial-gradient(ellipse at 50% 42%, rgba(210, 224, 240, 0.12), transparent 46%),
-    #121418;
+  background: transparent;
 }
 
 .gate-back.leaving {
@@ -473,6 +543,34 @@ body.intro .gate-back {
   flex-wrap: wrap;
 }
 
+.hud-tools,
+.brand-lockup {
+  pointer-events: auto;
+}
+
+.theme-toggle {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+
+.theme-toggle .theme-btn {
+  min-width: 58px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.theme-toggle .theme-btn.active {
+  background: rgba(210, 224, 240, 0.28);
+  border-color: rgba(210, 224, 240, 0.62);
+  color: var(--ink);
+}
+
 .tool-btn,
 .theme-btn,
 .world-btn,
@@ -737,12 +835,43 @@ body[data-theme="day"] .city-label.saint {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 6px;
-  min-width: 132px;
+  gap: 8px;
+  min-width: 168px;
+  max-height: min(62vh, 420px);
+  overflow: auto;
+  padding: 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(210, 224, 240, 0.22);
+  background: rgba(18, 20, 24, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .socials-fan[hidden] {
   display: none;
+}
+
+.socials-group {
+  display: grid;
+  gap: 4px;
+}
+
+.socials-platform {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 4px 2px;
+  color: #d2e0f0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.socials-platform svg {
+  width: 14px;
+  height: 14px;
+  color: #d2e0f0;
+  flex: 0 0 auto;
 }
 
 .socials-fan a {
@@ -750,14 +879,29 @@ body[data-theme="day"] .city-label.saint {
   padding: 8px 12px;
   border-radius: 999px;
   border: 1px solid rgba(210, 224, 240, 0.22);
-  background: rgba(18, 20, 24, 0.82);
+  background: rgba(54, 60, 70, 0.72);
   color: #ffffff;
   text-decoration: none;
   font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   text-align: center;
   backdrop-filter: blur(16px);
+}
+
+body[data-theme="day"] .socials-fan {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(18, 20, 24, 0.12);
+}
+
+body[data-theme="day"] .socials-platform,
+body[data-theme="day"] .socials-platform svg {
+  color: #363c46;
+}
+
+body[data-theme="day"] .socials-fan a {
+  background: rgba(210, 224, 240, 0.55);
+  border-color: rgba(18, 20, 24, 0.12);
+  color: #121418;
 }
 
 .saint-ai-btn {
@@ -941,6 +1085,11 @@ a {
   .gate-back.leaving {
     transition: none;
   }
+
+  .calm-glow,
+  .calm-haze {
+    animation: none;
+  }
 }
 
 #intro-gl,
@@ -954,11 +1103,15 @@ a {
 #intro-gl {
   z-index: 8;
   display: block;
+  opacity: 1;
+  transition: opacity 0.52s ease;
 }
 
 .intro {
   z-index: 9;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.52s ease;
 }
 
 .skip-intro,
@@ -1003,6 +1156,14 @@ body.intro #labels {
   text-align: center;
   color: #ffffff;
   text-shadow: 0 10px 30px rgba(18, 20, 24, 0.45);
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.55s ease, filter 0.55s ease;
+}
+
+.intro-copy.swap {
+  opacity: 1;
+  filter: blur(0);
 }
 
 .intro-copy.high {

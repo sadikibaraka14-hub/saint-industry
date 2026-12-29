@@ -19,10 +19,6 @@ export class CityAudio {
     this.tone(990, 0.28, 0.03, "sine", 0.04);
   }
 
-  tick(): void {
-    this.tone(1480, 0.045, 0.025, "triangle");
-  }
-
   thunder(): void {
     this.tone(62, 0.7, 0.08, "sawtooth");
     this.tone(48, 0.9, 0.05, "sine", 0.04);

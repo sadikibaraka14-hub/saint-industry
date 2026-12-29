@@ -10,7 +10,8 @@ import { CityWorld } from "./world";
 import { answerSaintAi, grokAskUrl } from "./saint-ai";
 import { GenesisIntro } from "./intro";
 import { mountSaintWordmark } from "./saint-logo";
-import { SAINT_SOCIAL_ITEMS } from "./socials";
+import { SAINT_SOCIAL_GROUPS } from "./socials";
+import { siInstagram, siSnapchat, siTiktok, siX, siYoutube, type SimpleIcon } from "simple-icons";
 import { waitlistApiAvailable, waitlistApiUrl } from "./waitlist-api";
 
 gsap.ticker.lagSmoothing(0);
@@ -105,7 +106,6 @@ let entered = false;
 let toastTimer = 0;
 let searchTimer = 0;
 let activeCard: Site | null = null;
-let lastHoverId: string | null = null;
 const storedTheme = localStorage.getItem("saint-industry-theme");
 let theme: ThemeId = isThemeId(storedTheme) ? storedTheme : storedTheme === "neon" ? "night" : "day";
 
@@ -209,7 +209,6 @@ function showCard(site: Site, point: { x: number; y: number } | null): void {
 
 function openSite(site: Site): void {
   world.pulse(site.id);
-  audio.tick();
   showToast(`Opening ${site.name}`, site.url);
   window.open(site.url, "_blank", "noopener,noreferrer");
 }
@@ -217,31 +216,20 @@ function openSite(site: Site): void {
 function handleSelect(site: Site, point: { x: number; y: number }): void {
   if (!entered) return;
   world.pulse(site.id);
-  audio.tick();
   showCard(site, point);
 }
 
 await preloadBrandLogos([...SITES, ...customSites].map((site) => site.id));
 
 const world = new CityWorld(canvas, labels, [...SITES, ...customSites], {
-  onHover: (site, point) => {
-    if (!entered) return;
-    if (site && point) {
-      if (site.id !== lastHoverId) audio.tick();
-      lastHoverId = site.id;
-    } else {
-      lastHoverId = null;
-    }
-  },
+  onHover: () => {},
   onSelect: handleSelect,
   onTower: () => {
     audio.unlock();
     audio.resonant();
     if (entered) showHqCard();
   },
-  onAmbient: () => {
-    audio.tick();
-  },
+  onAmbient: () => {},
 });
 
 world.setPinned(pins);
@@ -273,7 +261,7 @@ async function revealCity(immediate = false): Promise<void> {
   document.body.classList.remove("intro");
   skipIntroBtn.classList.add("hidden");
   window.clearInterval(introAmbient);
-  gsap.to(flash, { opacity: 1, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" });
+  gsap.to(flash, { opacity: 0.72, duration: 0.55, yoyo: true, repeat: 1, ease: "sine.inOut" });
   window.setTimeout(revealFlyTitle, 400);
   await world.enterCity(immediate);
   flyTitle.classList.remove("show");
@@ -295,7 +283,7 @@ async function beginIntro(): Promise<void> {
   await hideGate();
   intro = new GenesisIntro(introCanvas, introRoot, {
     onComplete: () => {
-      void revealCity(true);
+      void revealCity(false);
     },
     onChime: () => audio.chime(),
     onWhoosh: () => {
@@ -381,7 +369,9 @@ function setTheme(next: ThemeId): void {
   document.body.dataset.theme = next;
   world.setTheme(next);
   document.querySelectorAll<HTMLButtonElement>(".theme-btn").forEach((button) => {
-    button.classList.toggle("active", button.dataset.theme === next);
+    const on = button.dataset.theme === next;
+    button.classList.toggle("active", on);
+    button.setAttribute("aria-pressed", String(on));
   });
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute("content", next === "day" ? "#eef3f8" : "#121418");
@@ -640,7 +630,6 @@ function toggleSound(): void {
   audio.unlock();
   audio.setEnabled(!audio.enabled);
   syncSoundButton();
-  if (audio.enabled) audio.tick();
 }
 soundToggle.addEventListener("click", toggleSound);
 introSoundBtn.addEventListener("click", toggleSound);
@@ -666,13 +655,36 @@ function setSocialsOpen(open: boolean): void {
   socialsFan.hidden = !open;
 }
 
-for (const item of SAINT_SOCIAL_ITEMS) {
-  const link = document.createElement("a");
-  link.href = item.href;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = item.label;
-  socialsFan.append(link);
+const SOCIAL_ICONS: Record<string, SimpleIcon> = {
+  x: siX,
+  instagram: siInstagram,
+  tiktok: siTiktok,
+  youtube: siYoutube,
+  snapchat: siSnapchat,
+};
+
+function socialIconMarkup(id: string): string {
+  const icon = SOCIAL_ICONS[id];
+  if (!icon) return "";
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${icon.path}"/></svg>`;
+}
+
+for (const group of SAINT_SOCIAL_GROUPS) {
+  const block = document.createElement("div");
+  block.className = "socials-group";
+  const heading = document.createElement("p");
+  heading.className = "socials-platform";
+  heading.innerHTML = `${socialIconMarkup(group.id)}<span>${group.platform}</span>`;
+  block.append(heading);
+  for (const item of group.links) {
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.handle;
+    block.append(link);
+  }
+  socialsFan.append(block);
 }
 
 socialsBtn.addEventListener("click", (event) => {

@@ -10,6 +10,7 @@ import {
   createPulseRing,
   createSky,
   createStarfield,
+  fadeClouds,
   tickAtmosphere,
   tintClouds,
   type CloudSea,
@@ -81,11 +82,14 @@ export class CityWorld {
   private fillerWindows: THREE.MeshStandardMaterial[] = [];
   private zoomGoal = 0;
   private readonly pinch = { active: false, distance: 0 };
+  private lastTime = 0;
+  private cloudFade = 1;
+  private readonly mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
 
   constructor(canvas: HTMLCanvasElement, labelRoot: HTMLElement, sites: Site[], handlers: WorldHandlers) {
     this.canvas = canvas;
     this.handlers = handlers;
-    const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+    const mobile = this.mobile;
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -93,7 +97,7 @@ export class CityWorld {
       alpha: false,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.85));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.85));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -354,7 +358,7 @@ export class CityWorld {
     (this.clickRing.material as THREE.ShaderMaterial).uniforms.uColor.value.setHex(theme === "day" ? 0x363c46 : 0xffffff);
     (this.rippleRing.material as THREE.ShaderMaterial).uniforms.uColor.value.setHex(theme === "day" ? 0x363c46 : 0xd2e0f0);
 
-    tintClouds(this.clouds.group, look.cloud, theme === "day" ? 1 : 0.82);
+    tintClouds(this.clouds.group, look.cloud, (theme === "day" ? 1 : 0.82) * this.cloudFade);
     tintLandscape(this.landscape, theme === "night");
     setWindowGlow(this.saintWindows, look.windowGlow);
     setWindowGlow(this.fillerWindows, look.windowGlow * 0.72);
@@ -524,6 +528,15 @@ export class CityWorld {
     return line;
   }
 
+  prepareArrival(): void {
+    this.camera.position.set(0, 88, 20);
+    this.lookTarget.set(0, 26, -4);
+    this.clouds.left.position.x = 0;
+    this.clouds.right.position.x = 0;
+    this.cloudFade = 1;
+    fadeClouds(this.clouds.group, 1);
+  }
+
   enterCity(immediate = false): Promise<void> {
     if (this.entered) return Promise.resolve();
     this.entered = true;
@@ -540,6 +553,8 @@ export class CityWorld {
         this.controls.target.set(0, 10, 0);
         this.camera.position.set(settle.x, settle.y, settle.z);
         this.camera.lookAt(this.controls.target);
+        this.cloudFade = 0.28;
+        fadeClouds(this.clouds.group, this.cloudFade);
         resolve();
       };
 
@@ -549,28 +564,37 @@ export class CityWorld {
         fog.density = this.fogDensity;
         this.clouds.left.position.x = -46;
         this.clouds.right.position.x = 46;
-        this.clouds.sea.position.y = -1.6;
         finish();
         return;
       }
 
+      this.prepareArrival();
       let settled = false;
       const settleOnce = () => {
         if (settled) return;
         settled = true;
         finish();
       };
-      window.setTimeout(settleOnce, 4200);
+      window.setTimeout(settleOnce, 5200);
+      const cloudState = { fade: 1 };
       const tl = gsap.timeline({ onComplete: settleOnce });
-      tl.to(this.clouds.left.position, { x: -52, duration: 2.1, ease: "power2.inOut" }, 0);
-      tl.to(this.clouds.right.position, { x: 52, duration: 2.1, ease: "power2.inOut" }, 0);
-      tl.to(this.clouds.sea.position, { y: -1.8, duration: 2.2, ease: "power2.inOut" }, 0);
-      tl.to(this.camera.position, { x: 0, y: 28, z: 22, duration: 1.15, ease: "power2.in" }, 0);
-      tl.to(this.lookTarget, { x: 0, y: 14, z: 0, duration: 1.15 }, 0);
-      tl.to(fog, { density: 0.01, duration: 0.9 }, 0);
-      tl.to(this.camera.position, { x: settle.x, y: settle.y, z: settle.z, duration: 1.9, ease: "power2.inOut" }, 1.15);
-      tl.to(this.lookTarget, { x: 0, y: 10, z: 0, duration: 1.8 }, 1.15);
-      tl.to(fog, { density: this.fogDensity, duration: 1.7 }, 1.15);
+      tl.to(this.clouds.left.position, { x: -54, duration: 3.1, ease: "sine.inOut" }, 0);
+      tl.to(this.clouds.right.position, { x: 54, duration: 3.1, ease: "sine.inOut" }, 0);
+      tl.to(cloudState, {
+        fade: 0.28,
+        duration: 3.2,
+        ease: "sine.inOut",
+        onUpdate: () => {
+          this.cloudFade = cloudState.fade;
+          fadeClouds(this.clouds.group, cloudState.fade);
+        },
+      }, 0.2);
+      tl.to(this.camera.position, { x: 0, y: 62, z: 48, duration: 1.7, ease: "sine.inOut" }, 0);
+      tl.to(this.lookTarget, { x: 0, y: 18, z: 0, duration: 1.7, ease: "sine.inOut" }, 0);
+      tl.to(fog, { density: 0.008, duration: 1.4, ease: "sine.out" }, 0);
+      tl.to(this.camera.position, { x: settle.x, y: settle.y, z: settle.z, duration: 2.15, ease: "sine.inOut" }, 1.7);
+      tl.to(this.lookTarget, { x: 0, y: 10, z: 0, duration: 2.05, ease: "sine.inOut" }, 1.7);
+      tl.to(fog, { density: this.fogDensity, duration: 1.9, ease: "sine.inOut" }, 1.7);
     });
   }
 
@@ -827,12 +851,15 @@ export class CityWorld {
     this.camera.aspect = width / height;
     this.camera.fov = width < 768 ? 62 : 50;
     this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 || this.mobile ? 1.25 : 1.85));
     this.renderer.setSize(width, height, false);
     this.labelRenderer.setSize(width, height);
   };
 
   private tick = (): void => {
     const time = this.clock.getElapsedTime();
+    const dt = Math.min(0.05, Math.max(0.001, time - this.lastTime || 0.016));
+    this.lastTime = time;
     tickAtmosphere(this.animated, time);
 
     this.clouds.group.rotation.y = time * 0.01;
@@ -845,16 +872,16 @@ export class CityWorld {
     haloMat.emissiveIntensity = (1.8 + Math.sin(time * 2.1) * 0.5) * this.glowScale;
 
     if (this.burstLife > 0) {
-      this.burstLife -= 0.016;
+      this.burstLife -= dt;
       const positions = this.burst.geometry.getAttribute("position") as THREE.BufferAttribute;
       for (let i = 0; i < positions.count; i += 1) {
         positions.setXYZ(
           i,
-          positions.getX(i) + this.burstVelocity[i * 3] * 0.016,
-          positions.getY(i) + this.burstVelocity[i * 3 + 1] * 0.016,
-          positions.getZ(i) + this.burstVelocity[i * 3 + 2] * 0.016,
+          positions.getX(i) + this.burstVelocity[i * 3] * dt,
+          positions.getY(i) + this.burstVelocity[i * 3 + 1] * dt,
+          positions.getZ(i) + this.burstVelocity[i * 3 + 2] * dt,
         );
-        this.burstVelocity[i * 3 + 1] -= 9 * 0.016;
+        this.burstVelocity[i * 3 + 1] -= 9 * dt;
       }
       positions.needsUpdate = true;
       (this.burst.material as THREE.PointsMaterial).opacity = Math.max(0, this.burstLife / 0.7);
@@ -891,7 +918,7 @@ export class CityWorld {
     if (this.zoomGoal > 0 && this.entered && !this.flying) {
       const offset = this.camera.position.clone().sub(this.controls.target);
       const current = offset.length();
-      const next = THREE.MathUtils.lerp(current, this.zoomGoal, 0.12);
+      const next = THREE.MathUtils.lerp(current, this.zoomGoal, 1 - Math.exp(-dt * 8));
       offset.setLength(next);
       this.camera.position.copy(this.controls.target).add(offset);
       if (Math.abs(next - this.zoomGoal) < 0.04) this.zoomGoal = 0;
