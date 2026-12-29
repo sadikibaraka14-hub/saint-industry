@@ -286,6 +286,25 @@ body.intro .gate-back {
   pointer-events: none;
 }
 
+.progress-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -573,7 +592,6 @@ body.intro .gate-back {
 
 .tool-btn,
 .theme-btn,
-.world-btn,
 .card-pin {
   border: 1px solid var(--stroke);
   background: var(--glass);
@@ -586,26 +604,8 @@ body.intro .gate-back {
 }
 
 .theme-btn.active,
-.world-btn.active,
 .card-pin {
   border-color: rgba(210, 224, 240, 0.62);
-}
-
-.world-switcher {
-  position: fixed;
-  top: calc(64px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 8;
-  display: flex;
-  gap: 6px;
-  max-width: calc(100% - 16px);
-  overflow-x: auto;
-  padding: 6px;
-  border-radius: 999px;
-  background: var(--glass);
-  border: 1px solid var(--stroke);
-  backdrop-filter: blur(16px);
 }
 
 .directory-note {
@@ -790,6 +790,9 @@ body[data-theme="day"] .city-label.saint {
 
 .zoom-hud .tool-btn {
   min-width: 44px;
+  background: var(--glass);
+  color: var(--ink);
+  border-color: var(--stroke);
 }
 
 .waitlist-status {
@@ -997,9 +1000,11 @@ a {
     flex-direction: column;
   }
 
-  .world-switcher {
-    top: calc(108px + env(safe-area-inset-top));
-    border-radius: 18px;
+  .progress-pill {
+    position: static;
+    transform: none;
+    align-self: center;
+    order: 3;
   }
 
   .dock {
