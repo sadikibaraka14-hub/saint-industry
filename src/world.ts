@@ -81,7 +81,6 @@ export class CityWorld {
   private readonly landscape: Landscape;
   private fillerWindows: THREE.MeshStandardMaterial[] = [];
   private zoomGoal = 0;
-  private readonly pinch = { active: false, distance: 0 };
   private lastTime = 0;
   private cloudFade = 1;
   private readonly mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
@@ -123,10 +122,10 @@ export class CityWorld {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
     this.controls.enablePan = true;
-    this.controls.minDistance = 16;
-    this.controls.maxDistance = 160;
-    this.controls.enableZoom = false;
-    this.controls.zoomSpeed = 0.7;
+    this.controls.minDistance = 18;
+    this.controls.maxDistance = 150;
+    this.controls.enableZoom = true;
+    this.controls.zoomSpeed = 0.72;
     this.controls.maxPolarAngle = Math.PI * 0.48;
     this.controls.minPolarAngle = 0.18;
     this.controls.target.set(0, 10, 0);
@@ -752,38 +751,26 @@ export class CityWorld {
   }
 
   private bindZoom(): void {
+    const clearGoal = () => {
+      this.zoomGoal = 0;
+    };
     this.canvas.addEventListener(
       "wheel",
       (event) => {
-        if (!this.entered) return;
+        if (!this.entered || this.flying) return;
         event.preventDefault();
-        const offset = this.camera.position.distanceTo(this.controls.target);
-        this.zoomGoal = THREE.MathUtils.clamp(offset + event.deltaY * 0.045, this.controls.minDistance, this.controls.maxDistance);
+        clearGoal();
       },
       { passive: false },
     );
-    this.canvas.addEventListener("touchstart", (event) => {
-      if (event.touches.length === 2) {
-        this.pinch.active = true;
-        this.pinch.distance = Math.hypot(
-          event.touches[0].clientX - event.touches[1].clientX,
-          event.touches[0].clientY - event.touches[1].clientY,
-        );
-      }
-    }, { passive: true });
-    this.canvas.addEventListener("touchmove", (event) => {
-      if (!this.entered || event.touches.length !== 2 || !this.pinch.active) return;
-      const distance = Math.hypot(
-        event.touches[0].clientX - event.touches[1].clientX,
-        event.touches[0].clientY - event.touches[1].clientY,
-      );
-      const offset = this.camera.position.distanceTo(this.controls.target);
-      this.zoomGoal = THREE.MathUtils.clamp(offset + (this.pinch.distance - distance) * 0.12, this.controls.minDistance, this.controls.maxDistance);
-      this.pinch.distance = distance;
-    }, { passive: true });
-    this.canvas.addEventListener("touchend", () => {
-      this.pinch.active = false;
-    });
+    this.canvas.addEventListener(
+      "touchstart",
+      (event) => {
+        if (!this.entered || this.flying || event.touches.length !== 2) return;
+        clearGoal();
+      },
+      { passive: true },
+    );
   }
 
   private bindPointer(): void {

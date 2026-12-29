@@ -1,4 +1,4 @@
-const CACHE = "saint-industry-v13";
+const CACHE = "saint-industry-v14";
 
 function scoped(path) {
   return new URL(path, self.registration.scope).href;

@@ -34,7 +34,6 @@ const gateBack = must<HTMLElement>("#gate-back");
 const enterSaint = must<HTMLButtonElement>("#enter-saint");
 const flyTitle = must<HTMLElement>("#fly-title");
 const hudTop = must<HTMLElement>("#hud-top");
-const worldSwitcher = must<HTMLElement>("#world-switcher");
 const dock = must<HTMLElement>("#dock");
 const directoryNote = must<HTMLElement>("#directory-note");
 const searchInput = must<HTMLInputElement>("#search-input");
@@ -266,7 +265,6 @@ async function revealCity(immediate = false): Promise<void> {
   await world.enterCity(immediate);
   flyTitle.classList.remove("show");
   hudTop.classList.remove("hidden");
-  worldSwitcher.classList.remove("hidden");
   dock.classList.remove("hidden");
   directoryNote.classList.remove("hidden");
   saintAiBtn.classList.remove("hidden");
@@ -420,9 +418,6 @@ function askSaintAi(query: string): void {
       showCard(site, null);
     },
     flyToDistrict: (id) => {
-      worldSwitcher.querySelectorAll(".world-btn").forEach((item) => {
-        item.classList.toggle("active", (item as HTMLButtonElement).dataset.world === id);
-      });
       world.flyToDistrict(id);
     },
     setTheme,
@@ -612,13 +607,6 @@ searchInput.addEventListener("keydown", (event) => {
   const href = SEARCH_TARGETS[0].href(q);
   showToast("Searching Google", href);
   window.open(href, "_blank", "noopener,noreferrer");
-});
-worldSwitcher.addEventListener("click", (event) => {
-  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-world]");
-  if (!button?.dataset.world) return;
-  worldSwitcher.querySelectorAll(".world-btn").forEach((item) => item.classList.toggle("active", item === button));
-  audio.whoosh();
-  world.flyToDistrict(button.dataset.world as DistrictId | "all");
 });
 document.querySelectorAll<HTMLButtonElement>(".theme-btn").forEach((button) => {
   button.addEventListener("click", () => {
