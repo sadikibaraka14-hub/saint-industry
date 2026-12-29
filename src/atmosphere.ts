@@ -100,7 +100,7 @@ export function createCloudBank(count: number): CloudSea {
       sea,
       map,
       Math.cos(angle) * radius,
-      -4.2 + Math.random() * 5.4,
+      78 + Math.random() * 8,
       Math.sin(angle) * radius,
       22 + Math.random() * 28,
       0.78 + Math.random() * 0.2,
@@ -115,7 +115,7 @@ export function createCloudBank(count: number): CloudSea {
       side,
       map,
       sign * (18 + Math.random() * 46),
-      8 + Math.random() * 22,
+      80 + Math.random() * 10,
       -10 + Math.random() * 50,
       18 + Math.random() * 22,
       0.62 + Math.random() * 0.28,
@@ -130,7 +130,7 @@ export function createCloudBank(count: number): CloudSea {
       group,
       map,
       Math.cos(angle) * radius,
-      4 + Math.random() * 16,
+      76 + Math.random() * 10,
       Math.sin(angle) * radius,
       14 + Math.random() * 16,
       0.42 + Math.random() * 0.28,
@@ -144,7 +144,7 @@ export function createCloudBank(count: number): CloudSea {
       sea,
       map,
       Math.cos(angle) * radius,
-      -2.4 + Math.random() * 3.2,
+      79 + Math.random() * 7,
       Math.sin(angle) * radius,
       26 + Math.random() * 18,
       0.84,
@@ -432,6 +432,18 @@ export function tintClouds(root: THREE.Object3D, color: number, opacityScale = 1
     sprite.material.color.setHex(color);
     const base = (sprite.material.userData.baseOpacity as number | undefined) ?? sprite.material.opacity;
     sprite.material.userData.baseOpacity = base;
-    sprite.material.opacity = Math.min(1, base * opacityScale);
+    const fade = (sprite.material.userData.fade as number | undefined) ?? 1;
+    sprite.material.opacity = Math.min(1, base * opacityScale * fade);
+  });
+}
+
+export function fadeClouds(root: THREE.Object3D, fade: number): void {
+  root.traverse((child) => {
+    const sprite = child as THREE.Sprite;
+    if (!sprite.isSprite) return;
+    const base = (sprite.material.userData.baseOpacity as number | undefined) ?? sprite.material.opacity;
+    sprite.material.userData.baseOpacity = base;
+    sprite.material.userData.fade = fade;
+    sprite.material.opacity = Math.min(1, base * fade);
   });
 }

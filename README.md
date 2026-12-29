@@ -12,7 +12,7 @@ An interactive 3D city of AI and frontier-tech headquarters. Tap the Saint wordm
 
 All geometry, materials, clouds, stars, and the ground grid are procedural.
 
-Social links live in `SAINT_SOCIAL_LINKS` in `src/socials.ts`.
+Social links live in `SAINT_SOCIAL_LINKS` and `SAINT_SOCIAL_GROUPS` in `src/socials.ts`.
 
 ## Develop
 
