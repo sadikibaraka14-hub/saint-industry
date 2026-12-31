@@ -840,7 +840,7 @@ body[data-theme="day"] .city-label.saint {
   align-items: stretch;
   gap: 8px;
   min-width: 168px;
-  max-height: min(62vh, 420px);
+  max-height: min(72vh, 560px);
   overflow: auto;
   padding: 8px;
   border-radius: 18px;
@@ -1098,7 +1098,7 @@ a {
 }
 
 #intro-gl,
-.intro {
+#intro {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -1112,7 +1112,7 @@ a {
   transition: opacity 0.52s ease;
 }
 
-.intro {
+#intro {
   z-index: 9;
   pointer-events: none;
   opacity: 1;
@@ -1124,6 +1124,7 @@ a {
   position: fixed;
   top: calc(16px + env(safe-area-inset-top));
   z-index: 24;
+  pointer-events: auto;
   border: 1px solid rgba(210, 224, 240, 0.35);
   background: rgba(18, 20, 24, 0.62);
   color: #ffffff;
